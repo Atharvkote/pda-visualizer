@@ -105,17 +105,15 @@ flowchart TD
 | **Simulation State Manager** | Tracks current state, stack contents, and transition history for step-by-step playback |
 
 
-
 ## Tech Stack
 
-| Technology   | Role                                                  |
-| ------------ | ----------------------------------------------------- |
-| React        | Frontend UI, interactive simulation                   |
-| Vite         | Fast frontend development and bundling                |
-| Tailwind CSS | Responsive UI styling                                 |
-| TypeScript   | Type safety for simulator engine and frontend         |
-| Zustand      | State management for simulation state and PDA storage |
-| Mermaid      | Diagrams for PDA visualization (optional)             |
+| Technology                                                                                     | Role                                                  |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| <div align="center">![Next.js](https://skillicons.dev/icons?i=nextjs)<br>Next.js</div>         | Frontend framework for building pages and components |
+| <div align="center">![Tailwind](https://skillicons.dev/icons?i=tailwind)<br>Tailwind CSS</div> | Responsive UI styling                                 |
+| <div align="center">![TypeScript](https://skillicons.dev/icons?i=ts)<br>TypeScript</div>       | Type safety for simulator engine and frontend         |
+| <div align="center">![Zustand](https://skillicons.dev/icons?i=javascript)<br>Zustand</div>    | State management for simulation state and PDA storage |
+| <div align="center">![Mermaid](https://skillicons.dev/icons?i=mermaid)<br>Mermaid</div>       | Diagrams for PDA visualization (optional)             |
 
 
 
@@ -124,19 +122,118 @@ flowchart TD
 The app comes with several **ready-to-run examples**:
 
 ```ts
-import { examplePDAs } from "./examplePDAs"
+import type { PDA } from "./pda-store";
 
-// Balanced Parentheses
-examplePDAs[0]
+const transitions = {
+  balanced: [
+    { id: "t1", from: "q0", to: "q1", read: "(", pop: "Z", push: "XZ" },
+    { id: "t2", from: "q1", to: "q1", read: "(", pop: "X", push: "XX" },
+    { id: "t3", from: "q1", to: "q1", read: ")", pop: "X", push: "ε" },
+    { id: "t4", from: "q1", to: "q0", read: ")", pop: "Z", push: "Z" },
+    { id: "t5", from: "q1", to: "q0", read: "ε", pop: "Z", push: "Z" },
+  ],
+  anbn: [
+    { id: "t1", from: "q0", to: "q0", read: "a", pop: "Z", push: "AZ" },
+    { id: "t2", from: "q0", to: "q0", read: "a", pop: "A", push: "AA" },
+    { id: "t3", from: "q0", to: "q1", read: "b", pop: "A", push: "ε" },
+    { id: "t4", from: "q1", to: "q1", read: "b", pop: "A", push: "ε" },
+    { id: "t5", from: "q1", to: "q2", read: "ε", pop: "Z", push: "Z" },
+  ],
+  palindrome: [
+    { id: "t1", from: "q0", to: "q0", read: "a", pop: "Z", push: "AZ" },
+    { id: "t2", from: "q0", to: "q0", read: "b", pop: "Z", push: "BZ" },
+    { id: "t3", from: "q0", to: "q0", read: "a", pop: "A", push: "AA" },
+    { id: "t4", from: "q0", to: "q0", read: "a", pop: "B", push: "AB" },
+    { id: "t5", from: "q0", to: "q0", read: "b", pop: "A", push: "BA" },
+    { id: "t6", from: "q0", to: "q0", read: "b", pop: "B", push: "BB" },
+    { id: "t7", from: "q0", to: "q1", read: "ε", pop: "Z", push: "Z" },
+    { id: "t8", from: "q0", to: "q1", read: "ε", pop: "A", push: "A" },
+    { id: "t9", from: "q0", to: "q1", read: "ε", pop: "B", push: "B" },
+    { id: "t10", from: "q1", to: "q1", read: "a", pop: "A", push: "ε" },
+    { id: "t11", from: "q1", to: "q1", read: "b", pop: "B", push: "ε" },
+    { id: "t12", from: "q1", to: "q2", read: "ε", pop: "Z", push: "Z" },
+  ],
+  wcwr: [
+    // Same as palindrome with additional 'c' transitions
+    ...[
+      { id: "t1", from: "q0", to: "q0", read: "a", pop: "Z", push: "AZ" },
+      { id: "t2", from: "q0", to: "q0", read: "b", pop: "Z", push: "BZ" },
+      { id: "t3", from: "q0", to: "q0", read: "a", pop: "A", push: "AA" },
+      { id: "t4", from: "q0", to: "q0", read: "a", pop: "B", push: "AB" },
+      { id: "t5", from: "q0", to: "q0", read: "b", pop: "A", push: "BA" },
+      { id: "t6", from: "q0", to: "q0", read: "b", pop: "B", push: "BB" },
+    ],
+    { id: "t7", from: "q0", to: "q1", read: "c", pop: "Z", push: "Z" },
+    { id: "t8", from: "q0", to: "q1", read: "c", pop: "A", push: "A" },
+    { id: "t9", from: "q0", to: "q1", read: "c", pop: "B", push: "B" },
+    { id: "t10", from: "q1", to: "q1", read: "a", pop: "A", push: "ε" },
+    { id: "t11", from: "q1", to: "q1", read: "b", pop: "B", push: "ε" },
+    { id: "t12", from: "q1", to: "q2", read: "ε", pop: "Z", push: "Z" },
+  ],
+};
 
-// a^n b^n Language
-examplePDAs[1]
+export const examplePDAs: (PDA & { description: string })[] = [
+  {
+    id: "balanced-parentheses",
+    name: "Balanced Parentheses",
+    description: "Accepts strings with balanced parentheses like (())",
+    states: [
+      { name: "q0", isAccepting: true },
+      { name: "q1", isAccepting: false },
+    ],
+    inputAlphabet: ["(", ")"],
+    stackAlphabet: ["Z", "X"],
+    transitions: transitions.balanced,
+    startState: "q0",
+    startStackSymbol: "Z",
+  },
+  {
+    id: "anbn",
+    name: "a^n b^n Language",
+    description: "Accepts strings with equal number of a's followed by b's",
+    states: [
+      { name: "q0", isAccepting: false },
+      { name: "q1", isAccepting: false },
+      { name: "q2", isAccepting: true },
+    ],
+    inputAlphabet: ["a", "b"],
+    stackAlphabet: ["Z", "A"],
+    transitions: transitions.anbn,
+    startState: "q0",
+    startStackSymbol: "Z",
+  },
+  {
+    id: "palindromes",
+    name: "Even-Length Palindromes",
+    description: "Accepts even-length palindromes over {a,b}",
+    states: [
+      { name: "q0", isAccepting: false },
+      { name: "q1", isAccepting: false },
+      { name: "q2", isAccepting: true },
+    ],
+    inputAlphabet: ["a", "b"],
+    stackAlphabet: ["Z", "A", "B"],
+    transitions: transitions.palindrome,
+    startState: "q0",
+    startStackSymbol: "Z",
+  },
+  {
+    id: "wcwr",
+    name: "wc(w^R) Language",
+    description: "Accepts strings of the form wcw^R",
+    states: [
+      { name: "q0", isAccepting: false },
+      { name: "q1", isAccepting: false },
+      { name: "q2", isAccepting: true },
+    ],
+    inputAlphabet: ["a", "b", "c"],
+    stackAlphabet: ["Z", "A", "B"],
+    transitions: transitions.wcwr,
+    startState: "q0",
+    startStackSymbol: "Z",
+  },
+];
 
-// Even-Length Palindromes
-examplePDAs[2]
-
-// wc(w^R) Language
-examplePDAs[3]
 ```
 
 ### Example: Balanced Parentheses PDA
