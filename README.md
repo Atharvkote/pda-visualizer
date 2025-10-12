@@ -1,6 +1,6 @@
-# PDA Visualizer — Interactive PDA Simulator
+# PDA Visualizer — Interactive Pushdown Automata Simulator
 
-![PDA Visualizer Screenshot](app/public/OP-1.png)
+![PDA Visualizer Screenshot](/public/OP-1.png)
 
 **PDA Visualizer** is an interactive simulator for **Pushdown Automata (PDA)**.
 It allows students, educators, and enthusiasts to **define, simulate, and visualize PDAs** with live stack tracing and step-by-step execution.
@@ -22,68 +22,76 @@ It allows students, educators, and enthusiasts to **define, simulate, and visual
 The simulator is modular: the **simulation engine** is decoupled from the UI for scalability and testability.
 
 ```mermaid
-flowchart LR
-    %% Subgraph: PDA Simulation Engine
-    subgraph pda_simulation_engine_boundary["PDA Simulation Engine<br>/app/lib/pda-simulator.ts"]
-        simulator_core["Simulator Core<br>/app/lib/pda-simulator.ts"]
-        pda_definition_parser["PDA Definition Parser<br>/app/lib/pda-simulator.ts"]
-        simulation_state_manager["Simulation State Manager<br>/app/lib/pda-simulator.ts"]
-        simulator_core -->|"Uses"| pda_definition_parser
-        simulator_core -->|"Manages"| simulation_state_manager
-    end
-
-    %% Subgraph: Frontend UI
-    subgraph frontend["Frontend UI<br>/app/client"]
+flowchart TD
+    %% =====================
+    %% FRONTEND LAYER
+    %% =====================
+    subgraph frontend["Frontend UI /app/client"]
+        direction TB
         ui_main["Main React App"]
-        pda_visualizer["PDA Visualizer Component"]
-        input_panel["Input Panel Component"]
-        stack_view["Stack View Component"]
-        transition_log["Transition Log Component"]
-        examples_panel["Example PDAs Panel"]
+        subgraph components["Components"]
+            direction LR
+            pda_visualizer["PDA Visualizer"]
+            input_panel["Input Panel"]
+            stack_view["Stack View"]
+            transition_log["Transition Log"]
+            examples_panel["Example PDAs Panel"]
+        end
     end
 
-    %% Subgraph: Store
-    subgraph store["State Management<br>/app/lib/pda-store.ts"]
+    %% =====================
+    %% STORE LAYER
+    %% =====================
+    subgraph store["State Management /app/lib/pda-store.ts"]
+        direction TB
         pda_store["Zustand PDA Store"]
         ui_store["Zustand UI Store"]
     end
 
-    %% Connections: UI to Engine
-    ui_main --> pda_visualizer
-    ui_main --> input_panel
-    ui_main --> stack_view
-    ui_main --> transition_log
-    ui_main --> examples_panel
+    %% =====================
+    %% ENGINE LAYER
+    %% =====================
+    subgraph engine["PDA Simulation Engine /app/lib/pda-simulator.ts"]
+        direction TB
+        simulator_core["Simulator Core"]
+        pda_definition_parser["PDA Definition Parser"]
+        simulation_state_manager["Simulation State Manager"]
+        simulator_core -->|"Uses"| pda_definition_parser
+        simulator_core -->|"Manages"| simulation_state_manager
+    end
 
-    %% UI -> Store
+    %% =====================
+    %% EXAMPLES
+    %% =====================
+    subgraph examples["Example PDAs /app/lib/examplePDAs.ts"]
+        direction TB
+        example_balanced["Balanced Parentheses"]
+        example_anbn["a^n b^n"]
+        example_palindromes["Even-Length Palindromes"]
+        example_wcwr["wc(w^R)"]
+    end
+
+    %% =====================
+    %% CONNECTIONS
+    %% =====================
+    ui_main --> components
     pda_visualizer --> pda_store
     input_panel --> pda_store
     transition_log --> ui_store
-    examples_panel --> pda_store
-
-    %% Store -> Engine
-    pda_store --> simulator_core
-
-    %% Example PDAs
-    subgraph examples["Example PDAs<br>/app/lib/examplePDAs.ts"]
-        example_balanced["Balanced Parentheses PDA"]
-        example_anbn["a^n b^n PDA"]
-        example_palindromes["Even-Length Palindromes PDA"]
-        example_wcwr["wc(w^R) PDA"]
-    end
     examples_panel --> examples
     examples --> pda_store
-
-    %% Simulation flow
+    pda_store --> simulator_core
     simulator_core --> simulation_state_manager
     simulator_core --> stack_view
     simulation_state_manager --> transition_log
     simulator_core --> pda_visualizer
 
-    %% Styling
+    %% =====================
+    %% STYLING
+    %% =====================
     style frontend fill:#3B82F6,stroke:#ffffff,stroke-width:2px,color:#ffffff
     style store fill:#10B981,stroke:#ffffff,stroke-width:2px,color:#ffffff
-    style pda_simulation_engine_boundary fill:#F59E0B,stroke:#ffffff,stroke-width:2px,color:#ffffff
+    style engine fill:#F59E0B,stroke:#ffffff,stroke-width:2px,color:#ffffff
     style examples fill:#8B5CF6,stroke:#ffffff,stroke-width:2px,color:#ffffff
 
 ```
