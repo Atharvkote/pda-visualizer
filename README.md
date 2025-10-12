@@ -1,6 +1,6 @@
 # PDA Visualizer — Interactive Pushdown Automata Simulator
 
-![PDA Visualizer Screenshot](/public/OP-1.png)
+![PDA Visualizer Screenshot](app/public/OP-1.png)
 
 **PDA Visualizer** is an interactive simulator for **Pushdown Automata (PDA)**.
 It allows students, educators, and enthusiasts to **define, simulate, and visualize PDAs** with live stack tracing and step-by-step execution.
