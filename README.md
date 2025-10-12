@@ -1,4 +1,4 @@
-# PDA Visualizer — Interactive Pushdown Automata Simulator
+# PDA Visualizer — Interactive PDA Simulator
 
 ![PDA Visualizer Screenshot](app/public/OP-1.png)
 
