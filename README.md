@@ -329,7 +329,6 @@ usePDAStore.getState().loadPDA(myPDA);
 * [ ] Step-through debugging with stack snapshots
 * [ ] Export diagrams as SVG/PNG
 
----
 
 ## References
 
